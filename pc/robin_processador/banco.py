@@ -53,7 +53,11 @@ def registrar_audio(arquivo_path):
 def obter_status(arquivo_path):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    hash_val = calcular_hash(arquivo_path)
+    try:
+        hash_val = calcular_hash(arquivo_path)
+    except FileNotFoundError:
+        conn.close()
+        return 'não_encontrado'
     cursor.execute('SELECT status FROM audios WHERE hash = ?', (hash_val,))
     registro = cursor.fetchone()
     conn.close()

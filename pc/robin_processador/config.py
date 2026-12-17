@@ -3,6 +3,7 @@
 Uso:
     import config
     cfg = config.carregar()   # dict com pastas, modelo_whisper, idioma, provedor_llm
+    paths = config.PathConfig.get_paths()  # dicionário de pastas
 """
 import os
 
@@ -23,15 +24,37 @@ _PADROES = {
 }
 
 
+class Config:
+    @staticmethod
+    def load(caminho=None):
+        """Lê o config.toml e devolve um dict; chaves ausentes recebem o padrão."""
+        if caminho is None:
+            caminho = os.environ.get("ROBIN_CONFIG") or CAMINHO_PADRAO
+        with open(caminho, "r", encoding="utf-8") as arquivo:
+            dados = toml.load(arquivo)
+        cfg = dict(_PADROES)
+        cfg.update(dados)
+        return cfg
+
+
+class PathConfig:
+    @staticmethod
+    def get_paths():
+        config = Config.load()
+        return {
+            'pasta_audios': config['pasta_audios'],
+            'pasta_confirmacoes': config['pasta_confirmacoes'],
+            'pasta_notas': config['pasta_notas'],
+            'pasta_dados': config['pasta_dados'],
+            'modelo_whisper': config['modelo_whisper'],
+            'idioma': config['idioma'],
+            'provedor_llm': config['provedor_llm']
+        }
+
+
 def carregar(caminho=None):
     """Lê o config.toml e devolve um dict; chaves ausentes recebem o padrão."""
-    if caminho is None:
-        caminho = os.environ.get("ROBIN_CONFIG") or CAMINHO_PADRAO
-    with open(caminho, "r", encoding="utf-8") as arquivo:
-        dados = toml.load(arquivo)
-    cfg = dict(_PADROES)
-    cfg.update(dados)
-    return cfg
+    return Config.load(caminho)
 
 
 def pasta_do_projeto():

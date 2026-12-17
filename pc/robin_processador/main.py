@@ -10,8 +10,9 @@ from transcricao import transcrever_audio
 from organizacao import organizar_nota
 from confirmacao import criar_confirmacao
 from banco import init_db, calcular_hash, registrar_audio, obter_status, atualizar_status
-from vigia import iniciar_vigia
+from vigia import Vigia
 from config import PathConfig, Config
+from notas import Nota
 
 # Configurações
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -53,30 +54,45 @@ def processar_audio(arquivo_path):
     # Organizar nota
     try:
         nota_path = organizar_nota(texto, os.path.splitext(os.path.basename(arquivo_path))[0])
+        # Sucesso: criar confirmação com status "ok"
+        try:
+            criar_confirmacao(arquivo_path, nota_path, 'ok')
+        except Exception as e:
+            # Falha ao criar .done.json: registra erro, não marcar "ok"
+            atualizar_status(arquivo_path, 'erro', str(e))
+            return 'erro'
+        # Atualizar status para ok (apenas depois que confirmação foi criada)
+        atualizar_status(arquivo_path, 'ok')
+        return 'ok'
     except Exception as e:
-        atualizar_status(arquivo_path, 'erro', str(e))
+        # LLM falhou: salvar nota só com a transcrição + aviso
+        base_name = os.path.splitext(os.path.basename(arquivo_path))[0]
+        try:
+            nota_path = Nota.salvar_com_transcricao(texto, base_name)
+            # Criar confirmação com status "erro" e mensagem clara
+            criar_confirmacao(arquivo_path, nota_path, 'erro', mensagem="Falha ao organizar transcrição com LLM; nota salva apenas com transcrição.")
+            # Atualizar status no BD para 'erro' (regra: ok só se nota salva)
+            atualizar_status(arquivo_path, 'erro')
+        except Exception as inner:
+            # Ainda assim, registrar no banco para não perder o áudio
+            atualizar_status(arquivo_path, 'erro', str(inner))
+        # Não atualizar para "ok" — a regra de ouro: ok só se nota salva
         return 'erro'
-    
-    # Criar confirmação
-    try:
-        criar_confirmacao(arquivo_path, nota_path, 'ok')
-    except Exception as e:
-        atualizar_status(arquivo_path, 'erro', str(e))
-        return 'erro'
-    
-    # Atualizar status para ok
-    atualizar_status(arquivo_path, 'ok')
-    return 'ok'
 
 def main():
     init_db()
-    iniciar_vigia(PathConfig.get_paths()['pasta_audios'])
-    print(f"Iniciando monitoramento de {PathConfig.get_paths()['pasta_audios']}")
+    # Iniciar vigia usando a classe Vigia (watchdog + varredura inicial)
+    pasta_audios = PathConfig.get_paths()['pasta_audios']
+    fila = None  # fila para consumidores; o vigia so entrega em thread
+    vigia = Vigia(pasta_audios, fila)
+    vigia.iniciar()
+    print(f"Iniciando monitoramento de {pasta_audios}")
     try:
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
         pass
+    vigia.parar()
 
 if __name__ == '__main__':
     main()
