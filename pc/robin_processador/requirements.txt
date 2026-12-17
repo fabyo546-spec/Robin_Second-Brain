@@ -1,0 +1,6 @@
+# Robin Processador — dependências (Marco 1, docs/especificacao.md seção 7)
+# Python 3.11+ (testado no 3.14.0). pystray NÃO entra: ícone de bandeja
+# está fora do escopo do Marco 1 (seção 11).
+faster-whisper==1.2.1
+watchdog==7.1.1
+toml==0.10.2

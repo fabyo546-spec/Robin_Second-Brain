@@ -1,0 +1,36 @@
+# Robin — o que não vai para o repositório
+# Princípio: dados do usuário (áudios, notas, confirmações, banco) ficam fora do git.
+
+# Ambiente virtual e caches Python
+.venv/
+__pycache__/
+*.pyc
+
+# Gravação parcial (contrato da seção 5: só vira áudio quando completa)
+*.part
+
+# Banco SQLite, logs e configuração local do Processador
+Robin/dados/
+
+# Conteúdo sincronizado são dados do usuário: nada de áudio, nota ou confirmação no git.
+# As pastas continuam existindo no clone via .gitkeep.
+Robin/audios/*
+!Robin/audios/.gitkeep
+Robin/confirmacoes/*
+!Robin/confirmacoes/.gitkeep
+Robin/notas/*
+!Robin/notas/.gitkeep
+
+# Backup vive só no celular (seção 4); nunca sincronizado nem commitado
+Robin/backup/
+
+# Logs
+*.log
+
+# Marcadores do Syncthing (a regra .stignore é configuração e pode ser commitada)
+.stfolder/
+
+# Lixo de sistema operacional
+Thumbs.db
+desktop.ini
+.DS_Store

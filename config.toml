@@ -1,0 +1,42 @@
+# Robin Processador — configuração (fonte da verdade: docs/especificacao.md, seções 4, 5 e 7)
+#
+# COMO TROCAR O PROVEDOR DE LLM SEM MEXER NO CÓDIGO:
+#   1. Ollama local (padrão/fallback): deixe provedor_llm = "ollama" abaixo.
+#   2. API compatível com OpenAI (Freellmapi): mude para
+#      provedor_llm = "openai_compatible" e defina as variáveis de ambiente
+#      ROBIN_LLM_BASE_URL e ROBIN_LLM_API_KEY antes de iniciar o app.
+#      A chave NUNCA vai neste arquivo nem no repositório. Exemplo (PowerShell):
+#        $env:ROBIN_LLM_BASE_URL = "https://api.seu-provedor.com/v1"
+#        $env:ROBIN_LLM_API_KEY  = "sua-chave"
+#   3. Nada mais muda: pastas, modelo Whisper e idioma valem para os dois provedores.
+#
+# Estado atual: nenhuma chave de API foi fornecida pelo usuário, então
+# "ollama" permanece o fallback ativo.
+
+# --- Pastas (seção 4) ---
+pasta_audios = "C:/Users/Fabio Silva/Desktop/Projeto - Robin/Robin/audios"
+pasta_confirmacoes = "C:/Users/Fabio Silva/Desktop/Projeto - Robin/Robin/confirmacoes"
+pasta_notas = "C:/Users/Fabio Silva/Desktop/Projeto - Robin/Robin/notas"
+pasta_dados = "C:/Users/Fabio Silva/Desktop/Projeto - Robin/Robin/dados"
+
+# --- Transcrição (seção 7) ---
+modelo_whisper = "large-v3"
+idioma = "pt"
+
+# --- LLM (seção 7: a troca de provedor acontece só aqui) ---
+# "ollama" (local, padrão) ou "openai_compatible" (Freellmapi).
+provedor_llm = "ollama"
+
+[llm_ollama]
+# Modelo do Ollama usado para organizar a nota. Ajuste conforme a saída de
+# "ollama list" na sua máquina; o valor abaixo é um exemplo comum.
+modelo = "llama3.1:8b"
+
+[llm_openai_compatible]
+# Nomes das variáveis de ambiente lidas em tempo de execução.
+# Nunca escreva a URL final com chave nem a chave neste arquivo.
+base_url_env = "ROBIN_LLM_BASE_URL"
+api_key_env = "ROBIN_LLM_API_KEY"
+# Nome do modelo na API — EXEMPLO: troque pelo modelo disponível no seu provedor.
+modelo = "gpt-4o-mini"
+temperatura = 0.2
