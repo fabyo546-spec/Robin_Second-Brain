@@ -3,6 +3,7 @@ import time
 import json
 import hashlib
 import sqlite3
+import queue
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
@@ -81,15 +82,19 @@ def processar_audio(arquivo_path):
 
 def main():
     init_db()
-    # Iniciar vigia usando a classe Vigia (watchdog + varredura inicial)
+    # Iniciar vigia com fila para consumidores
     pasta_audios = PathConfig.get_paths()['pasta_audios']
-    fila = None  # fila para consumidores; o vigia so entrega em thread
+    fila = queue.Queue()
     vigia = Vigia(pasta_audios, fila)
     vigia.iniciar()
     print(f"Iniciando monitoramento de {pasta_audios}")
     try:
         while True:
-            time.sleep(1)
+            try:
+                arquivo = fila.get(timeout=1)
+                processar_audio(arquivo)
+            except queue.Empty:
+                continue
     except KeyboardInterrupt:
         pass
     vigia.parar()
