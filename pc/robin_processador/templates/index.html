@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Robin Second Brain - Visor</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #faf6f0; color: #3b332e; }
+        h1 { color: #c97b4a; }
+        nav a { margin-right: 20px; text-decoration: none; color: #c97b4a; font-weight: bold; }
+        nav a:hover { text-decoration: underline; }
+        .card { background: #f2ebe1; padding: 20px; border-radius: 12px; margin: 20px 0; }
+        ul { list-style: none; padding: 0; }
+        li { margin: 8px 0; }
+        a { color: #c97b4a; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h1>Robin Second Brain</h1>
+    <nav>
+        <a href="/notas">Notas</a>
+        <a href="/confirmacoes">Confirmações</a>
+    </nav>
+
+    <div class="card">
+        <h2>Notas ({{ notas|length }})</h2>
+        <ul>
+            {% for nota in notas %}
+                <li><a href="{{ url_for('notas') }}#{{ nota }}">{{ nota }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Confirmações ({{ confirmacoes|length }})</h2>
+        <ul>
+            {% for conf in confirmacoes %}
+                <li><a href="{{ url_for('confirmacoes') }}#{{ conf }}">{{ conf }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>
